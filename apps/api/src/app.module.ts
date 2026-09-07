@@ -7,6 +7,8 @@ import { DbModule } from './db/db.module';
 import { AuthService } from './auth/auth.service';
 import { AuthModule } from './auth/auth.module';
 import { environmentSchema } from './configration/environement.scema';
+import { RestaurantsModule } from './restaurants/restaurants.module';
+import { UploadModule } from './upload/upload.module';
 import configMap from './configration/configMap';
 
 @Module({
@@ -18,6 +20,8 @@ import configMap from './configration/configMap';
     }),
     DbModule,
     AuthModule,
+    RestaurantsModule,
+    UploadModule,
   ],
   controllers: [AppController],
   providers: [AppService],
