@@ -29,7 +29,7 @@ export class JwtGuard implements CanActivate {
       const payload = this.jwtService.verify<JwtPayload>(token);
       req.user = payload;
       return true;
-    } catch {
+    } catch (error) {
       throw new UnauthorizedException('Invalid token');
     }
   }

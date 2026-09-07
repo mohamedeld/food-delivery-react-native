@@ -6,11 +6,14 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { RegisterDto } from './dto/register.dto';
 import * as schema from '../db/schema';
 import { LoginDto } from './dto/login.dto';
+import { ConfigService } from '@nestjs/config';
+import { IEnvironment } from 'src/configration/environment.interface';
 @Injectable()
 export class AuthService {
   constructor(
     @Inject('DB') private readonly db: NodePgDatabase,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService<IEnvironment>,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -46,7 +49,9 @@ export class AuthService {
   }
   private generateToken(user: schema.User) {
     const payload = { sub: user.id, email: user.email, role: user.role };
-    return this.jwtService.sign(payload);
+    return this.jwtService.sign(payload, {
+      secret: this.configService.getOrThrow('jwt_secret'),
+    });
   }
 
   async login(dto: LoginDto) {

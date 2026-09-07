@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
-import { v4 as uuid } from 'uuid';
 import { UploadService } from './upload.service';
 import { UploadController } from './upload.controller';
 
@@ -12,8 +11,8 @@ import { UploadController } from './upload.controller';
       storage: diskStorage({
         destination: './uploads',
         filename: (req, file, cb) => {
-          const uniqueName = `${uuid()}${extname(file.originalname)}`;
-          cb(null, uniqueName);
+          const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+          cb(null, `${uniqueSuffix}${extname(file.originalname)}`);
         },
       }),
       fileFilter: (req, file, cb) => {

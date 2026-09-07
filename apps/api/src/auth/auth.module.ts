@@ -9,16 +9,19 @@ import { AuthController } from './auth.controller';
 @Module({
   imports: [
     JwtModule.registerAsync({
-      useFactory: (configService: ConfigService<IEnvironment>) => ({
-        global: true,
-        secret: configService.getOrThrow('jwt_secret'),
-        signOptions: { expiresIn: configService.getOrThrow('jwt_expires') },
-      }),
       inject: [ConfigService],
+      global: true,
+      useFactory: (configService: ConfigService<IEnvironment>) => {
+        console.log('ddd', configService.getOrThrow('jwt_secret'));
+        return {
+          secret: configService.getOrThrow('jwt_secret'),
+          signOptions: { expiresIn: configService.getOrThrow('jwt_expires') },
+        };
+      },
     }),
   ],
   providers: [AuthService],
-  exports: [AuthService],
+  exports: [AuthService, JwtModule],
   controllers: [AuthController],
 })
 export class AuthModule {}
