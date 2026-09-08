@@ -47,3 +47,108 @@ export interface JwtPayload {
   email: string;
   role: string;
 }
+
+export interface RestaurantType {
+  id: string;
+  ownerId: string;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  address: string;
+  cuisineType: string;
+  isOpen: boolean;
+  rating: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface MenuCategory {
+  id: string;
+  restaurantId: string;
+  name: string;
+  createdAt: Date;
+}
+
+export interface MenuItem {
+  id: string;
+  categoryId: string;
+  restaurantId: string;
+  name: string;
+  description: string | null;
+  price: string;
+  imageUrl: string | null;
+  isAvailable: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface RestaurantWithMenu {
+  restaurant: RestaurantType;
+  categories: MenuCategory[];
+  items: MenuItem[];
+}
+
+export const OrderStatus = {
+  PENDING: "PENDING",
+  CONFIRMED: "CONFIRMED",
+  PREPARING: "PREPARING",
+  READY: "READY",
+  PICKED_UP: "PICKED_UP",
+  DELIVERED: "DELIVERED",
+  CANCELLED: "CANCELLED",
+} as const;
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
+
+export interface CartItem {
+  id: string; // menuItem id
+  name: string;
+  price: string;
+  imageUrl: string | null;
+  restaurantId: string;
+  restaurantName: string;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  customerId: string;
+  restaurantId: string;
+  driverId: string | null;
+  status: OrderStatus;
+  totalAmount: string;
+  deliveryAddress: string;
+  stripePaymentIntentId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  menuItemId: string;
+  quantity: string;
+  unitPrice: string;
+  createdAt: Date;
+}
+
+export const createRestaurantSchema = z.object({
+  name: z.string().min(2, "Restaurant name must be at least 2 characters"),
+
+  description: z.string().min(10, "Description must be at least 10 characters"),
+
+  address: z.string().min(5, "Address must be at least 5 characters"),
+
+  cuisineType: z.string().min(2, "Cuisine type is required"),
+
+  image: z
+    .object({
+      uri: z.string(),
+      name: z.string(),
+      type: z.string(),
+    })
+    .nullable()
+    .optional(),
+});
+
+export type CreateRestaurantFormValues = z.infer<typeof createRestaurantSchema>;

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -20,6 +21,7 @@ import { JwtGuard } from 'src/common/guards/jwt.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { UserRole } from '@food-delivery/types';
+import { UpdateRestaurantDto } from './dto/update-restaurant.dto';
 
 @Controller('restaurants')
 @UseGuards(JwtGuard)
@@ -80,9 +82,10 @@ export class RestaurantsController {
       }),
     }),
   )
+  @Patch()
   async updateRestaurant(
     @Req() req: RequestUser,
-    @Body() dto: CreateRestaurantDto,
+    @Body() dto: UpdateRestaurantDto,
     @Param('id') id: string,
     @UploadedFile() image?: Express.Multer.File,
   ) {
@@ -91,5 +94,14 @@ export class RestaurantsController {
     const imageUrl = image ? `/uploads/${image.filename}` : undefined;
 
     return this.restaurantsService.updateRestaurant(id, ownerId, dto, imageUrl);
+  }
+
+  @Delete(':id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.RESTAURANT_OWNER)
+  async deleteRestaurant(@Req() req: RequestUser, @Param('id') id: string) {
+    const ownerId = req.user.sub;
+
+    return this.restaurantsService.deleteRestaurant(id, ownerId);
   }
 }

@@ -86,4 +86,27 @@ export class RestaurantsService {
       .returning();
     return updated;
   }
+  async deleteRestaurant(id: string, ownerId: string) {
+    const [restaurant] = await this.db
+      .select()
+      .from(restaurants)
+      .where(eq(restaurants.id, id));
+
+    if (!restaurant) {
+      throw new NotFoundException('Restaurant not found');
+    }
+
+    if (restaurant.ownerId !== ownerId) {
+      throw new ForbiddenException(
+        'You are not allowed to delete this restaurant',
+      );
+    }
+
+    const [deletedRestaurant] = await this.db
+      .delete(restaurants)
+      .where(eq(restaurants.id, id))
+      .returning();
+
+    return deletedRestaurant;
+  }
 }
