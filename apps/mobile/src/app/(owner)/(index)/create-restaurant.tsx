@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   StyleSheet,
   TextInput,
@@ -19,11 +19,24 @@ export default function CreateRestaurantScreen() {
     onSubmit,
     isPending,
   } = useCreateRestaurant();
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
 
   const image = watch("image");
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Create your restaurant</Text>
+      <Pressable
+        style={styles.imagePicker}
+        onPress={() => pickImage({ setValue, setPreviewUri })}
+      >
+        {previewUri ? (
+          <Image source={{ uri: previewUri }} style={styles.image} />
+        ) : (
+          <Text style={styles.imagePickerText}>
+            "Tap to upload restaurant image"
+          </Text>
+        )}
+      </Pressable>
       <Controller
         control={control}
         name="name"
@@ -94,19 +107,10 @@ export default function CreateRestaurantScreen() {
       />
 
       <Pressable
-        style={styles.imagePicker}
-        onPress={() => pickImage({ setValue })}
+        style={styles.button}
+        disabled={isPending}
+        onPress={handleSubmit(onSubmit)}
       >
-        {image ? (
-          <Image source={{ uri: image?.uri }} style={styles.image} />
-        ) : (
-          <Text style={styles.imagePickerText}>
-            "Tap to upload restaurant image"
-          </Text>
-        )}
-      </Pressable>
-
-      <Pressable disabled={isPending} onPress={handleSubmit(onSubmit)}>
         {isPending ? (
           <ActivityIndicator color="#fff" />
         ) : (

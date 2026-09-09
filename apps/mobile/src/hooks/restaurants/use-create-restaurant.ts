@@ -11,6 +11,7 @@ import {
 } from "@food-delivery/types";
 import { api } from "@/lib/axios";
 import { Alert } from "react-native";
+import { router } from "expo-router";
 
 type RestaurantImage = {
   uri: string;
@@ -67,6 +68,7 @@ export const useCreateRestaurant = (): UseCreateRestaurantReturn => {
       queryClient.invalidateQueries({
         queryKey: ["my-restaurant"],
       });
+      router.replace("/(owner)/(index)");
     },
     onError: (e: any) => {
       Alert.alert(

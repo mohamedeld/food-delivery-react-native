@@ -14,7 +14,7 @@ const OwnerHomeScreen = () => {
 
   if (isLoading) {
     return (
-      <View style={styles.container}>
+      <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#FF6B35" />
       </View>
     );
@@ -56,6 +56,12 @@ export default OwnerHomeScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#fff",
+  },
+  loadingContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: "#fff",
   },
   topSection: {
