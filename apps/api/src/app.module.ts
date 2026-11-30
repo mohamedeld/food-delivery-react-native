@@ -10,6 +10,7 @@ import { environmentSchema } from './configration/environement.scema';
 import { RestaurantsModule } from './restaurants/restaurants.module';
 import { UploadModule } from './upload/upload.module';
 import configMap from './configration/configMap';
+import { MenuModule } from './menu/menu.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import configMap from './configration/configMap';
     AuthModule,
     RestaurantsModule,
     UploadModule,
+    MenuModule,
   ],
   controllers: [AppController],
   providers: [AppService],

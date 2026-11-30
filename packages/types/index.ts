@@ -152,3 +152,23 @@ export const createRestaurantSchema = z.object({
 });
 
 export type CreateRestaurantFormValues = z.infer<typeof createRestaurantSchema>;
+
+export interface MenuCategory {
+  id: string;
+  restaurantId: string;
+  name: string;
+  createdAt: Date;
+}
+
+export interface MenuItem {
+  id: string;
+  category: string;
+  restaurantId: string;
+  name: string;
+  description: string | null;
+  price: string;
+  imageUrl: string | null;
+  isAvailable: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
