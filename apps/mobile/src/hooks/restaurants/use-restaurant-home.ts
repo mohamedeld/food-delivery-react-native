@@ -14,7 +14,7 @@ export const useRestaurantHome = () => {
         .then((res) => res?.data),
   });
 
-  const { mutate: toggleOpen } = useMutation({
+  const { mutate: toggleOpen, isPending: toggling } = useMutation({
     mutationFn: () =>
       api.patch(`/restaurants/${restaurant?.id}`, {
         isOpen: !restaurant?.isOpen,
@@ -32,5 +32,5 @@ export const useRestaurantHome = () => {
     }
   }, [restaurant, isLoading]);
 
-  return { restaurant, isLoading, toggleOpen };
+  return { restaurant, isLoading, toggleOpen, toggling };
 };

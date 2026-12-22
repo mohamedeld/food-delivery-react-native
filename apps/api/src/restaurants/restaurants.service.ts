@@ -7,12 +7,12 @@ import {
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { CreateRestaurantDto } from './dto/create-restaurant.dto';
 import { restaurants } from 'src/db/schema';
-import { eq } from 'drizzle-orm';
+import { and, eq, ilike, or } from 'drizzle-orm';
 import { UpdateRestaurantDto } from './dto/update-restaurant.dto';
 
 @Injectable()
 export class RestaurantsService {
-  constructor(@Inject('DB') private readonly db: NodePgDatabase) {}
+  constructor(@Inject('DB') private readonly db: NodePgDatabase) { }
 
   async create(ownerId: string, dto: CreateRestaurantDto, imageUrl?: string) {
     const [existing] = await this.db
@@ -56,8 +56,23 @@ export class RestaurantsService {
     }
     return restuarant;
   }
-  async findAll() {
-    return await this.db.select().from(restaurants);
+  async findAll(search?: string) {
+    if (search) {
+      return await this.db.select().from(restaurants).where(
+        and(
+          eq(restaurants.isOpen, true),
+          or(
+            ilike(restaurants.name, `%${search}%`),
+            ilike(restaurants.cuisineType, `%${search}%`)
+          )
+        )
+      )
+    }
+    return await this.db.select().from(restaurants).where(
+      eq(
+        restaurants.isOpen, true
+      )
+    );
   }
   async updateRestaurant(
     id: string,

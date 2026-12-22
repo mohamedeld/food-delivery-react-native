@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   UploadedFile,
   UseGuards,
@@ -26,7 +27,7 @@ import { UpdateRestaurantDto } from './dto/update-restaurant.dto';
 @Controller('restaurants')
 @UseGuards(JwtGuard)
 export class RestaurantsController {
-  constructor(private readonly restaurantsService: RestaurantsService) {}
+  constructor(private readonly restaurantsService: RestaurantsService) { }
 
   @Post('create')
   @UseInterceptors(
@@ -64,8 +65,8 @@ export class RestaurantsController {
     return await this.restaurantsService.findById(id);
   }
   @Get()
-  async findAll() {
-    return await this.restaurantsService.findAll();
+  async findAll(@Query('search') search?: string) {
+    return await this.restaurantsService.findAll(search);
   }
 
   @Patch(':id')

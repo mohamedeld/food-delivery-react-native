@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { openSettings } from "expo-linking";
 import {
   ActivityIndicator,
   Alert,
@@ -192,30 +190,20 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
   },
+
+  emptyText: {
+    fontSize: 16,
+    color: "#666",
+    textAlign: "center",
+  },
+
   centered: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
   },
-  emptyText: {
-    fontSize: 16,
-    color: "#666",
-    textAlign: "center",
-  },
-  addButton: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    padding: 14,
-    backgroundColor: "#FF6B35",
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  addButtonText: {
-    color: "#fff",
-    fontWeight: "600",
-    fontSize: 15,
-  },
+
   categoryBlock: {
     marginHorizontal: 16,
     marginBottom: 24,

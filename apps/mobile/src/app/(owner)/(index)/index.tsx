@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const OwnerHomeScreen = () => {
-  const { restaurant, isLoading, toggleOpen } = useRestaurantHome();
+  const { restaurant, isLoading, toggleOpen, toggling } = useRestaurantHome();
 
   if (isLoading) {
     return (
@@ -35,9 +35,15 @@ const OwnerHomeScreen = () => {
             ]}
             onPress={() => toggleOpen()}
           >
-            <Text style={styles.toggleText}>
-              {restaurant?.isOpen ? "Open" : "Closed"}
-            </Text>
+            {toggling ? (
+              <ActivityIndicator size="large" color="#FF6B35" />
+            ) : (
+              <Text style={styles.toggleText}>
+                {restaurant?.isOpen
+                  ? "Open tab to close"
+                  : "Closed tab to open"}
+              </Text>
+            )}
           </Pressable>
         </View>
         <Pressable
@@ -66,8 +72,10 @@ const styles = StyleSheet.create({
   },
   topSection: {
     flex: 1,
-    width: "100%",
-    paddingTop: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 24,
+    gap: 16,
   },
   header: {
     flexDirection: "row",
@@ -108,6 +116,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#ddd",
+    width: "100%",
   },
   editButtonText: {
     fontSize: 15,

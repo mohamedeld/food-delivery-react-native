@@ -199,3 +199,10 @@ export const addItemSchema = z.object({
 });
 
 export type AddItemFormValues = z.input<typeof addItemSchema>;
+
+
+export interface RestaurantWithMenu {
+  restaurant: RestaurantType;
+  categories: MenuCategory[];
+  items: MenuItem[]
+}

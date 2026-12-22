@@ -4,7 +4,8 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DbModule } from './db/db.module';
-import { AuthService } from './auth/auth.service';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 import { AuthModule } from './auth/auth.module';
 import { environmentSchema } from './configration/environement.scema';
 import { RestaurantsModule } from './restaurants/restaurants.module';
@@ -19,6 +20,10 @@ import { MenuModule } from './menu/menu.module';
       validationSchema: environmentSchema,
       load: [configMap],
     }),
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'uploads'),
+      serveRoot: '/uploads',
+    }),
     DbModule,
     AuthModule,
     RestaurantsModule,
@@ -28,4 +33,4 @@ import { MenuModule } from './menu/menu.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

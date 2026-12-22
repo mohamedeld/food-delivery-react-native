@@ -13,6 +13,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
   await app.listen(process.env.PORT ?? 3010);
   console.log(`Api is running on port ${process.env.PORT ?? 3010}`);
 }
