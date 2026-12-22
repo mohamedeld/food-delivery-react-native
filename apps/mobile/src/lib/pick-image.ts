@@ -1,36 +1,37 @@
-import { CreateRestaurantFormValues } from "@food-delivery/types";
 import * as ImagePicker from "expo-image-picker";
-import { UseFormSetValue } from "react-hook-form";
+import type { FieldValues, Path, UseFormSetValue } from "react-hook-form";
 
-export const pickImage = async ({
+type PickImageArgs<T extends FieldValues> = {
+  setValue: UseFormSetValue<T>;
+  setPreviewUri: (uri: string) => void;
+  imageFieldName?: Path<T>;
+  filePrefix?: string;
+};
+
+export const pickImage = async <T extends FieldValues>({
   setValue,
   setPreviewUri,
-}: {
-  setValue: UseFormSetValue<CreateRestaurantFormValues>;
-  setPreviewUri: (uri: string) => void;
-}) => {
+  imageFieldName = "image" as Path<T>,
+  filePrefix = "image",
+}: PickImageArgs<T>) => {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
     allowsEditing: true,
     quality: 0.8,
   });
 
-  if (result.canceled) {
-    return;
-  }
+  if (result.canceled) return;
 
   const asset = result.assets[0];
   setPreviewUri(asset.uri);
+
   setValue(
-    "image",
+    imageFieldName,
     {
       uri: asset.uri,
-      name: asset.fileName ?? `restaurant-${Date.now()}.jpg`,
+      name: asset.fileName ?? `${filePrefix}-${Date.now()}.jpg`,
       type: asset.mimeType ?? "image/jpeg",
-    },
-    {
-      shouldValidate: true,
-      shouldDirty: true,
-    },
+    } as never,
+    { shouldValidate: true, shouldDirty: true },
   );
 };

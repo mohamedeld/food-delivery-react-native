@@ -172,3 +172,30 @@ export interface MenuItem {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(1, "Category name is required"),
+});
+
+export type CategorySchema = z.infer<typeof categorySchema>;
+
+export const addItemSchema = z.object({
+  name: z.string().trim().min(1, "Item name is required"),
+  price: z
+    .string()
+    .trim()
+    .min(1, "Price is required")
+    .refine((value) => Number.isFinite(Number(value)) && Number(value) > 0, {
+      message: "Enter a valid price",
+    }),
+  image: z
+    .object({
+      uri: z.string(),
+      name: z.string(),
+      type: z.string(),
+    })
+    .nullable()
+    .refine((value) => value !== null, "Please select an image"),
+});
+
+export type AddItemFormValues = z.input<typeof addItemSchema>;

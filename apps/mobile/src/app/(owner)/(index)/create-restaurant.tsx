@@ -12,6 +12,7 @@ import {
 import { Controller } from "react-hook-form";
 import { useCreateRestaurant } from "@/hooks/restaurants/use-create-restaurant";
 import { pickImage } from "@/lib/pick-image";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CreateRestaurantScreen() {
   const {
@@ -23,105 +24,111 @@ export default function CreateRestaurantScreen() {
 
   const image = watch("image");
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Create your restaurant</Text>
-      <Pressable
-        style={styles.imagePicker}
-        onPress={() => pickImage({ setValue, setPreviewUri })}
-      >
-        {previewUri ? (
-          <Image source={{ uri: previewUri }} style={styles.image} />
-        ) : (
-          <Text style={styles.imagePickerText}>
-            "Tap to upload restaurant image"
-          </Text>
-        )}
-      </Pressable>
-      <Controller
-        control={control}
-        name="name"
-        render={({ field: { value, onChange }, fieldState }) => (
-          <>
-            <TextInput
-              value={value}
-              onChangeText={onChange}
-              placeholder="Restaurant name"
-              style={styles.input}
-            />
+    <SafeAreaView style={styles.containerSafeArea} edges={["top"]}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.title}>Create your restaurant</Text>
+        <Pressable
+          style={styles.imagePicker}
+          onPress={() => pickImage({ setValue, setPreviewUri })}
+        >
+          {previewUri ? (
+            <Image source={{ uri: previewUri }} style={styles.image} />
+          ) : (
+            <Text style={styles.imagePickerText}>
+              "Tap to upload restaurant image"
+            </Text>
+          )}
+        </Pressable>
+        <Controller
+          control={control}
+          name="name"
+          render={({ field: { value, onChange }, fieldState }) => (
+            <>
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                placeholder="Restaurant name"
+                style={styles.input}
+              />
 
-            {fieldState.error && <Text>{fieldState.error.message}</Text>}
-          </>
-        )}
-      />
+              {fieldState.error && <Text>{fieldState.error.message}</Text>}
+            </>
+          )}
+        />
 
-      <Controller
-        control={control}
-        name="description"
-        render={({ field: { value, onChange }, fieldState }) => (
-          <>
-            <TextInput
-              value={value}
-              onChangeText={onChange}
-              placeholder="Description"
-              style={styles.input}
-              multiline
-            />
+        <Controller
+          control={control}
+          name="description"
+          render={({ field: { value, onChange }, fieldState }) => (
+            <>
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                placeholder="Description"
+                style={styles.input}
+                multiline
+              />
 
-            {fieldState.error && <Text>{fieldState.error.message}</Text>}
-          </>
-        )}
-      />
+              {fieldState.error && <Text>{fieldState.error.message}</Text>}
+            </>
+          )}
+        />
 
-      <Controller
-        control={control}
-        name="address"
-        render={({ field: { value, onChange }, fieldState }) => (
-          <>
-            <TextInput
-              style={styles.input}
-              value={value}
-              onChangeText={onChange}
-              placeholder="Address"
-            />
+        <Controller
+          control={control}
+          name="address"
+          render={({ field: { value, onChange }, fieldState }) => (
+            <>
+              <TextInput
+                style={styles.input}
+                value={value}
+                onChangeText={onChange}
+                placeholder="Address"
+              />
 
-            {fieldState.error && <Text>{fieldState.error.message}</Text>}
-          </>
-        )}
-      />
+              {fieldState.error && <Text>{fieldState.error.message}</Text>}
+            </>
+          )}
+        />
 
-      <Controller
-        control={control}
-        name="cuisineType"
-        render={({ field: { value, onChange }, fieldState }) => (
-          <>
-            <TextInput
-              value={value}
-              onChangeText={onChange}
-              placeholder="Cuisine type"
-              style={styles.input}
-            />
+        <Controller
+          control={control}
+          name="cuisineType"
+          render={({ field: { value, onChange }, fieldState }) => (
+            <>
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                placeholder="Cuisine type"
+                style={styles.input}
+              />
 
-            {fieldState.error && <Text>{fieldState.error.message}</Text>}
-          </>
-        )}
-      />
+              {fieldState.error && <Text>{fieldState.error.message}</Text>}
+            </>
+          )}
+        />
 
-      <Pressable
-        style={styles.button}
-        disabled={isPending}
-        onPress={handleSubmit(onSubmit)}
-      >
-        {isPending ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Create Restaurant</Text>
-        )}
-      </Pressable>
-    </ScrollView>
+        <Pressable
+          style={styles.button}
+          disabled={isPending}
+          onPress={handleSubmit(onSubmit)}
+        >
+          {isPending ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Create Restaurant</Text>
+          )}
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  containerSafeArea: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
   container: { flexGrow: 1, padding: 24, backgroundColor: "#fff" },
   title: { fontSize: 28, fontWeight: "700", marginBottom: 24 },
   imagePicker: {

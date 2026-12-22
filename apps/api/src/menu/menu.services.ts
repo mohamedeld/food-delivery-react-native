@@ -15,8 +15,16 @@ import { UpdateMenuItemDto } from './dto/update-menu-item.dto';
 
 @Injectable()
 export class MenuService {
-  constructor(@Inject('DB') private readonly db: NodePgDatabase) {}
+  constructor(@Inject('DB') private readonly db: NodePgDatabase) { }
 
+
+  private async getRestaurantByOwner(ownerId: string) {
+    const [restaurant] = await this.db.select().from(schema.restaurants).where(eq(schema.restaurants.ownerId, ownerId));
+    if (!restaurant) {
+      throw new NotFoundException('Create a restaurant first');
+    }
+    return restaurant;
+  }
   async createCategory(ownerId: string, dto: CreateCategoryDto) {
     const [restuarant] = await this.db
       .select()
@@ -44,9 +52,11 @@ export class MenuService {
   }
   async updateCategory(
     id: string,
-    restaruantId: string,
+    ownerId: string,
     dto: UpdateCategoryDto,
   ) {
+    const restuarant = await this.getRestaurantByOwner(ownerId)
+
     const [category] = await this.db
       .select()
       .from(schema.menuCategories)
@@ -54,7 +64,7 @@ export class MenuService {
     if (!category) {
       throw new NotFoundException('Category not found');
     }
-    if (category?.restaurantId !== restaruantId) {
+    if (category?.restaurantId !== restuarant?.id) {
       throw new ForbiddenException(
         'This category does not belong to your restaurant',
       );
@@ -69,7 +79,9 @@ export class MenuService {
     return updated;
   }
 
-  async deleteCategory(id: string, restaurantId: string) {
+  async deleteCategory(id: string, ownerId: string) {
+    const restaurant = await this.getRestaurantByOwner(ownerId)
+
     const [category] = await this.db
       .select()
       .from(schema.menuCategories)
@@ -77,7 +89,7 @@ export class MenuService {
     if (!category) {
       throw new NotFoundException('Category not found');
     }
-    if (category?.restaurantId !== restaurantId) {
+    if (category?.restaurantId !== restaurant?.id) {
       throw new ForbiddenException(
         'This category does not belong to your restaurant',
       );
@@ -91,10 +103,8 @@ export class MenuService {
   }
 
   async createItem(ownerId: string, dto: CreateMenuItemDto) {
-    const [restaurant] = await this.db
-      .select()
-      .from(schema.restaurants)
-      .where(eq(schema.restaurants.ownerId, ownerId));
+    const restaurant = await this.getRestaurantByOwner(ownerId)
+
     if (!restaurant) {
       throw new NotFoundException('Create a restaurant first');
     }
@@ -117,7 +127,9 @@ export class MenuService {
       .from(schema.menuItems)
       .where(eq(schema.menuItems.restaurantId, restaurantId));
   }
-  async updateItem(id: string, restaurantId: string, dto: UpdateMenuItemDto) {
+  async updateItem(id: string, ownerId: string, dto: UpdateMenuItemDto) {
+    const restaurant = await this.getRestaurantByOwner(ownerId)
+
     const [item] = await this.db
       .select()
       .from(schema.menuItems)
@@ -125,7 +137,7 @@ export class MenuService {
     if (!item) {
       throw new NotFoundException('Menu item not found');
     }
-    if (item?.restaurantId !== restaurantId) {
+    if (item?.restaurantId !== restaurant?.id) {
       throw new ForbiddenException(
         'This item does not belong to your restaurant',
       );
@@ -140,7 +152,9 @@ export class MenuService {
       .returning();
     return updated;
   }
-  async deleteItem(id: string, restaurantId: string) {
+  async deleteItem(id: string, ownerId: string) {
+    const restaurant = await this.getRestaurantByOwner(ownerId)
+
     const [item] = await this.db
       .select()
       .from(schema.menuItems)
@@ -148,7 +162,7 @@ export class MenuService {
     if (!item) {
       throw new NotFoundException('Menu item not found');
     }
-    if (item?.restaurantId !== restaurantId) {
+    if (item?.restaurantId !== restaurant?.id) {
       throw new ForbiddenException(
         'This menu item does not belong to your restaurant',
       );
