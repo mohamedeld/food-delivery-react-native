@@ -13,6 +13,7 @@ import { UploadModule } from './upload/upload.module';
 import configMap from './configration/configMap';
 import { MenuModule } from './menu/menu.module';
 import { OrdersModule } from './orders/order.module';
+import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { OrdersModule } from './orders/order.module';
     UploadModule,
     MenuModule,
     OrdersModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
