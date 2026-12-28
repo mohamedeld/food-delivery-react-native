@@ -41,7 +41,8 @@ const RegisterForm = () => {
   const handleLogin: SubmitHandler<RegisterSchema> = async (data) => {
     try {
       await register(data);
-    } catch {
+    } catch (err) {
+      console.log("err", err);
       Alert.alert("Login Failed", "Invalid email or password");
     }
   };

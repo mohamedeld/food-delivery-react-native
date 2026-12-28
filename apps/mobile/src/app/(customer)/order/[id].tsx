@@ -1,14 +1,272 @@
-import { StyleSheet, Text, View } from "react-native";
-import React from "react";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import React, { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocalSearchParams } from "expo-router";
+import { Order } from "@food-delivery/types";
+import { api } from "@/lib/axios";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+const STATUS_STEPS = [
+  { key: "CONFIRMED", label: "Order Confirmed", icon: "✅" },
+  { key: "PREPARING", label: "Being Prepared", icon: "👨‍🍳" },
+  { key: "READY", label: "Ready for Pickup", icon: "📦" },
+  { key: "PICKED_UP", label: "Driver Picked Up", icon: "🛵" },
+  { key: "DELIVERED", label: "Delivered", icon: "🎉" },
+];
+
+const STATUS_ORDER = [
+  "CONFIRMED",
+  "PREPARING",
+  "READY",
+  "PICKED_UP",
+  "DELIVERED",
+];
 
 const OrderItemScreen = () => {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const queryClient = useQueryClient();
+
+  const {
+    data: order,
+    isLoading,
+    refetch,
+  } = useQuery<Order & { items: any[] }>({
+    queryKey: ["order", id],
+    queryFn: () =>
+      api.get<Order & { items: any[] }>(`/orders/${id}`).then((r) => r.data),
+    enabled: !!id,
+  });
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color="#FF6B35" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const currentIndex = STATUS_ORDER.indexOf(order?.status ?? "");
   return (
-    <View>
-      <Text>OrderItemScreen</Text>
-    </View>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.content}>
+          <Text style={styles.emoji}>
+            {order?.status === "CONFIRMED" ? "✅" : "🎉"}
+          </Text>
+          <Text style={styles.title}>
+            {order?.status === "CONFIRMED"
+              ? "Order Confirmed!"
+              : "Order Placed!"}
+          </Text>
+          <Text style={styles.subtitle}>
+            {order?.status === "CONFIRMED"
+              ? "Your payment was successful"
+              : "Complete your payment below"}
+          </Text>
+
+          <View style={styles.card}>
+            <Text style={styles.label}>Order ID</Text>
+            <Text style={styles.value}>
+              {order?.id.slice(0, 8).toUpperCase()}
+            </Text>
+
+            <Text style={styles.label}>Total</Text>
+            <Text style={styles.value}>${order?.totalAmount}</Text>
+
+            <Text style={styles.label}>Delivery to</Text>
+            <Text style={styles.value}>{order?.deliveryAddress}</Text>
+
+            <Text style={styles.label}>Status</Text>
+            <Text
+              style={[
+                styles.statusBadge,
+                order?.status === "CONFIRMED"
+                  ? styles.confirmed
+                  : styles.pending,
+              ]}
+            >
+              {order?.status}
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 export default OrderItemScreen;
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
+  centered: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  content: {
+    paddingBlock: 24,
+    paddingInline: 12,
+  },
+  emoji: {
+    fontSize: 64,
+    marginBottom: 16,
+    marginInline: "auto",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+    marginBottom: 8,
+    marginInline: "auto",
+  },
+  subtitle: {
+    fontSize: 16,
+    color: "#666",
+    marginBottom: 32,
+    marginInline: "auto",
+  },
+  card: {
+    width: "100%",
+    backgroundColor: "#f9f9f9",
+    borderRadius: 12,
+    padding: 20,
+    gap: 8,
+    marginBottom: 24,
+  },
+  label: {
+    fontSize: 13,
+    color: "#999",
+    marginTop: 8,
+  },
+  value: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#333",
+  },
+  statusBadge: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  confirmed: {
+    color: "#16A34A",
+  },
+  pending: {
+    color: "#FF6B35",
+  },
+  payButton: {
+    backgroundColor: "#FF6B35",
+    borderRadius: 8,
+    padding: 16,
+    width: "100%",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  payButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  homeButton: {
+    borderRadius: 8,
+    padding: 16,
+    width: "100%",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#ddd",
+  },
+  homeButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#333",
+  },
+  trackerTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    marginBottom: 16,
+    color: "#333",
+  },
+  cancelledBox: {
+    backgroundColor: "#FEE2E2",
+    borderRadius: 12,
+    padding: 20,
+    alignItems: "center",
+    marginBottom: 24,
+    width: "100%",
+  },
+  cancelledText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#EF4444",
+  },
+  tracker: {
+    marginBottom: 24,
+    width: "100%",
+  },
+  step: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+  },
+  stepLeft: {
+    alignItems: "center",
+  },
+  stepCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#f0f0f0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stepCircleCompleted: {
+    backgroundColor: "#DCFCE7",
+  },
+  stepCircleActive: {
+    backgroundColor: "#FF6B35",
+  },
+  stepIcon: {
+    fontSize: 16,
+  },
+  stepLine: {
+    width: 2,
+    height: 32,
+    backgroundColor: "#f0f0f0",
+    marginVertical: 2,
+  },
+  stepLineCompleted: {
+    backgroundColor: "#22C55E",
+  },
+  stepLabel: {
+    fontSize: 15,
+    color: "#999",
+    paddingTop: 10,
+  },
+  stepLabelActive: {
+    color: "#FF6B35",
+    fontWeight: "700",
+  },
+  stepLabelCompleted: {
+    color: "#333",
+    fontWeight: "500",
+  },
+  map: {
+    width: "100%",
+    height: 220,
+    borderRadius: 16,
+    marginBottom: 24,
+    overflow: "hidden",
+  },
+  driverPin: {
+    fontSize: 28,
+  },
+});

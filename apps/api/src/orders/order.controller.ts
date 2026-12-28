@@ -1,0 +1,63 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
+import { Request as ExpressRequest } from 'express';
+import { JwtGuard } from 'src/common/guards/jwt.guard';
+import { OrderService } from './order.service';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { JwtPayload, UserRole } from '@food-delivery/types';
+import { Roles } from 'src/common/decorators/roles.decorator';
+import { CreateOrderDto } from './dto/create-order.dto';
+
+type AuthRequest = ExpressRequest & {
+  user: JwtPayload;
+};
+@Controller('orders')
+@UseGuards(JwtGuard)
+export class OrdersController {
+  constructor(private ordersService: OrderService) {}
+
+  @Post()
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.CUSTOMER)
+  create(@Request() req: AuthRequest, @Body() dto: CreateOrderDto) {
+    return this.ordersService.create(req.user.sub, dto);
+  }
+
+  @Get('mine')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.CUSTOMER, UserRole.DRIVER)
+  findMine(@Request() req: AuthRequest) {
+    return this.ordersService.findByCustomer(req.user.sub);
+  }
+
+  //   @Get('restaurant')
+  //   @UseGuards(RolesGuard)
+  //   @Roles(UserRole.RESTAURANT_OWNER)
+  //   findByRestaurant(@Request() req: AuthRequest) {
+  //     return this.ordersService.findByRestaurant(req.user.sub);
+  //   }
+
+  //   @Patch(':id/status')
+  //   @UseGuards(RolesGuard)
+  //   @Roles(UserRole.RESTAURANT_OWNER, UserRole.DRIVER)
+  //   updateStatus(
+  //     @Param('id') id: string,
+  //     @Request() req: AuthRequest,
+  //     @Body() dto: UpdateStatusDto,
+  //   ) {
+  //     return this.ordersService.updateStatus(id, dto.status, req.user);
+  //   }
+
+  @Get(':id')
+  findOne(@Param('id') id: string, @Request() req: AuthRequest) {
+    // pass the logged-in user so the service can enforce role-based access
+    return this.ordersService.findById(id, req.user);
+  }
+}

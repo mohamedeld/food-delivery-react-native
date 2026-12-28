@@ -12,6 +12,7 @@ import { RestaurantsModule } from './restaurants/restaurants.module';
 import { UploadModule } from './upload/upload.module';
 import configMap from './configration/configMap';
 import { MenuModule } from './menu/menu.module';
+import { OrdersModule } from './orders/order.module';
 
 @Module({
   imports: [
@@ -29,8 +30,9 @@ import { MenuModule } from './menu/menu.module';
     RestaurantsModule,
     UploadModule,
     MenuModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

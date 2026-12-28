@@ -30,8 +30,7 @@ const HomeScreen = () => {
         })
         .then((r) => r.data),
   });
-  const image = getImageUrl(restaurants?.at(0)?.imageUrl as string);
-  console.log("Image URL:", image);
+
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <Text style={styles.heading}>What are you craving?</Text>

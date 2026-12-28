@@ -68,11 +68,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function register(data: RegisterData) {
     const res = await api.post("/auth/register", data);
-    await saveToken(res.data.token);
-    setState((prev) => ({
-      ...prev,
-      user: res.data.user,
-    }));
+    console.log("res", res);
+    if (res?.data?.token) {
+      await saveToken(res.data.token);
+      setState((prev) => ({
+        ...prev,
+        user: res.data.user,
+      }));
+    }
   }
 
   async function logout() {
