@@ -1,6 +1,7 @@
 import * as SplashScreen from "expo-splash-screen";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { StripeProvider } from "@stripe/stripe-react-native";
 import { AuthProvider, useAuth } from "@/context/auth-context";
 import { Stack } from "expo-router";
 import { UserRole } from "@food-delivery/types";
@@ -44,10 +45,16 @@ function RootNavigator() {
 export default function TabLayout() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <AnimatedSplashOverlay />
-        <RootNavigator />
-      </AuthProvider>
+      <StripeProvider
+        publishableKey={
+          process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY as string
+        }
+      >
+        <AuthProvider>
+          <AnimatedSplashOverlay />
+          <RootNavigator />
+        </AuthProvider>
+      </StripeProvider>
     </QueryClientProvider>
   );
 }

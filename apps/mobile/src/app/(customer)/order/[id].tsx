@@ -5,12 +5,12 @@ import {
   Text,
   View,
 } from "react-native";
-import React, { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { Order } from "@food-delivery/types";
 import { api } from "@/lib/axios";
 import { SafeAreaView } from "react-native-safe-area-context";
+import OrderPayment from "@/components/OrderPayment";
 
 const STATUS_STEPS = [
   { key: "CONFIRMED", label: "Order Confirmed", icon: "✅" },
@@ -30,6 +30,7 @@ const STATUS_ORDER = [
 
 const OrderItemScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
+
   const queryClient = useQueryClient();
 
   const {
@@ -96,6 +97,14 @@ const OrderItemScreen = () => {
               {order?.status}
             </Text>
           </View>
+          {order && (
+            <OrderPayment
+              orderId={order?.id}
+              orderStatus={order?.status}
+              totalAmount={order?.totalAmount}
+              refetch={refetch}
+            />
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

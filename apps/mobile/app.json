@@ -39,7 +39,13 @@
           "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to upload a restaurant image."
         }
       ],
-      "@stripe/stripe-react-native"
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.fooddelivery",
+          "enableGooglePay": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
