@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   Post,
   Request,
   UseGuards,
@@ -14,6 +15,7 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 import { JwtPayload, UserRole } from '@food-delivery/types';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { UpdateStatusDto } from './dto/update-status.dto';
 
 type AuthRequest = ExpressRequest & {
   user: JwtPayload;
@@ -37,23 +39,23 @@ export class OrdersController {
     return this.ordersService.findByCustomer(req.user.sub);
   }
 
-  //   @Get('restaurant')
-  //   @UseGuards(RolesGuard)
-  //   @Roles(UserRole.RESTAURANT_OWNER)
-  //   findByRestaurant(@Request() req: AuthRequest) {
-  //     return this.ordersService.findByRestaurant(req.user.sub);
-  //   }
+  @Get('restaurant')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.RESTAURANT_OWNER)
+  findByRestaurant(@Request() req: AuthRequest) {
+    return this.ordersService.findByRestaurant(req.user.sub);
+  }
 
-  //   @Patch(':id/status')
-  //   @UseGuards(RolesGuard)
-  //   @Roles(UserRole.RESTAURANT_OWNER, UserRole.DRIVER)
-  //   updateStatus(
-  //     @Param('id') id: string,
-  //     @Request() req: AuthRequest,
-  //     @Body() dto: UpdateStatusDto,
-  //   ) {
-  //     return this.ordersService.updateStatus(id, dto.status, req.user);
-  //   }
+  @Patch(':id/status')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.RESTAURANT_OWNER, UserRole.DRIVER)
+  updateStatus(
+    @Param('id') id: string,
+    @Request() req: AuthRequest,
+    @Body() dto: UpdateStatusDto,
+  ) {
+    return this.ordersService.updateStatus(id, dto.status, req.user);
+  }
 
   @Get(':id')
   findOne(@Param('id') id: string, @Request() req: AuthRequest) {

@@ -14,6 +14,7 @@ import { useLocalSearchParams, router } from "expo-router";
 import { useUpdateRestaurant } from "@/hooks/restaurants/use-update-restaurant";
 import { useRestaurantHome } from "@/hooks/restaurants/use-restaurant-home";
 import { pickImage } from "@/lib/pick-image";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function UpdateRestaurantScreen() {
   const { restaurant, isLoading } = useRestaurantHome();
@@ -64,143 +65,145 @@ export default function UpdateRestaurantScreen() {
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.container}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Pressable style={styles.backButton} onPress={() => router.back()}>
-        <Text style={styles.backButtonText}>← Back</Text>
-      </Pressable>
-
-      <Text style={styles.title}>Update your restaurant</Text>
-
-      {/* Image */}
-      <Pressable
-        style={styles.imagePicker}
-        onPress={() =>
-          pickImage({
-            setValue,
-            setPreviewUri,
-          })
-        }
+    <SafeAreaView>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
       >
-        {previewUri ? (
-          <Image
-            source={{
-              uri: previewUri,
-            }}
-            style={styles.image}
-          />
-        ) : (
-          <Text style={styles.imagePickerText}>
-            Tap to upload restaurant image
-          </Text>
-        )}
-      </Pressable>
+        <Pressable style={styles.backButton} onPress={() => router.back()}>
+          <Text style={styles.backButtonText}>← Back</Text>
+        </Pressable>
 
-      {/* Name */}
-      <Controller
-        control={control}
-        name="name"
-        render={({ field: { value, onChange }, fieldState }) => (
-          <>
-            <Text style={styles.label}>Restaurant name</Text>
+        <Text style={styles.title}>Update your restaurant</Text>
 
-            <TextInput
-              value={value}
-              onChangeText={onChange}
-              placeholder="Restaurant name"
-              style={styles.input}
+        {/* Image */}
+        <Pressable
+          style={styles.imagePicker}
+          onPress={() =>
+            pickImage({
+              setValue,
+              setPreviewUri,
+            })
+          }
+        >
+          {previewUri ? (
+            <Image
+              source={{
+                uri: previewUri,
+              }}
+              style={styles.image}
             />
+          ) : (
+            <Text style={styles.imagePickerText}>
+              Tap to upload restaurant image
+            </Text>
+          )}
+        </Pressable>
 
-            {fieldState.error && (
-              <Text style={styles.error}>{fieldState.error.message}</Text>
-            )}
-          </>
-        )}
-      />
+        {/* Name */}
+        <Controller
+          control={control}
+          name="name"
+          render={({ field: { value, onChange }, fieldState }) => (
+            <>
+              <Text style={styles.label}>Restaurant name</Text>
 
-      {/* Description */}
-      <Controller
-        control={control}
-        name="description"
-        render={({ field: { value, onChange }, fieldState }) => (
-          <>
-            <Text style={styles.label}>Description</Text>
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                placeholder="Restaurant name"
+                style={styles.input}
+              />
 
-            <TextInput
-              value={value}
-              onChangeText={onChange}
-              placeholder="Description"
-              style={[styles.input, styles.textArea]}
-              multiline
-              textAlignVertical="top"
-            />
+              {fieldState.error && (
+                <Text style={styles.error}>{fieldState.error.message}</Text>
+              )}
+            </>
+          )}
+        />
 
-            {fieldState.error && (
-              <Text style={styles.error}>{fieldState.error.message}</Text>
-            )}
-          </>
-        )}
-      />
+        {/* Description */}
+        <Controller
+          control={control}
+          name="description"
+          render={({ field: { value, onChange }, fieldState }) => (
+            <>
+              <Text style={styles.label}>Description</Text>
 
-      {/* Address */}
-      <Controller
-        control={control}
-        name="address"
-        render={({ field: { value, onChange }, fieldState }) => (
-          <>
-            <Text style={styles.label}>Address</Text>
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                placeholder="Description"
+                style={[styles.input, styles.textArea]}
+                multiline
+                textAlignVertical="top"
+              />
 
-            <TextInput
-              value={value}
-              onChangeText={onChange}
-              placeholder="Address"
-              style={styles.input}
-            />
+              {fieldState.error && (
+                <Text style={styles.error}>{fieldState.error.message}</Text>
+              )}
+            </>
+          )}
+        />
 
-            {fieldState.error && (
-              <Text style={styles.error}>{fieldState.error.message}</Text>
-            )}
-          </>
-        )}
-      />
+        {/* Address */}
+        <Controller
+          control={control}
+          name="address"
+          render={({ field: { value, onChange }, fieldState }) => (
+            <>
+              <Text style={styles.label}>Address</Text>
 
-      {/* Cuisine Type */}
-      <Controller
-        control={control}
-        name="cuisineType"
-        render={({ field: { value, onChange }, fieldState }) => (
-          <>
-            <Text style={styles.label}>Cuisine type</Text>
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                placeholder="Address"
+                style={styles.input}
+              />
 
-            <TextInput
-              value={value}
-              onChangeText={onChange}
-              placeholder="Cuisine type"
-              style={styles.input}
-            />
+              {fieldState.error && (
+                <Text style={styles.error}>{fieldState.error.message}</Text>
+              )}
+            </>
+          )}
+        />
 
-            {fieldState.error && (
-              <Text style={styles.error}>{fieldState.error.message}</Text>
-            )}
-          </>
-        )}
-      />
+        {/* Cuisine Type */}
+        <Controller
+          control={control}
+          name="cuisineType"
+          render={({ field: { value, onChange }, fieldState }) => (
+            <>
+              <Text style={styles.label}>Cuisine type</Text>
 
-      {/* Submit */}
-      <Pressable
-        style={[styles.button, isPending && styles.buttonDisabled]}
-        disabled={isPending}
-        onPress={handleSubmit(onSubmit)}
-      >
-        {isPending ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Update Restaurant</Text>
-        )}
-      </Pressable>
-    </ScrollView>
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                placeholder="Cuisine type"
+                style={styles.input}
+              />
+
+              {fieldState.error && (
+                <Text style={styles.error}>{fieldState.error.message}</Text>
+              )}
+            </>
+          )}
+        />
+
+        {/* Submit */}
+        <Pressable
+          style={[styles.button, isPending && styles.buttonDisabled]}
+          disabled={isPending}
+          onPress={handleSubmit(onSubmit)}
+        >
+          {isPending ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Update Restaurant</Text>
+          )}
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 

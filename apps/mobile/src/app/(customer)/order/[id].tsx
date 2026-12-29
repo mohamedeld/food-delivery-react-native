@@ -1,12 +1,13 @@
 import {
   ActivityIndicator,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Order } from "@food-delivery/types";
 import { api } from "@/lib/axios";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -72,7 +73,6 @@ const OrderItemScreen = () => {
               ? "Your payment was successful"
               : "Complete your payment below"}
           </Text>
-
           <View style={styles.card}>
             <Text style={styles.label}>Order ID</Text>
             <Text style={styles.value}>
@@ -105,6 +105,60 @@ const OrderItemScreen = () => {
               refetch={refetch}
             />
           )}
+
+          {order?.status === "CANCELLED" ? (
+            <View style={styles.cancelledBox}>
+              <Text style={styles.cancelledText}>❌ Order Cancelled</Text>
+            </View>
+          ) : order?.status !== "PENDING" ? (
+            <View style={styles.tracker}>
+              <Text style={styles.trackerTitle}>Order Progress</Text>
+              {STATUS_STEPS.map((step, index) => {
+                const isCompleted = index <= currentIndex;
+                const isActive = index === currentIndex;
+                return (
+                  <View key={step.key} style={styles.step}>
+                    <View style={styles.stepLeft}>
+                      <View
+                        style={[
+                          styles.stepCircle,
+                          isCompleted && styles.stepCircleCompleted,
+                          isActive && styles.stepCircleActive,
+                        ]}
+                      >
+                        <Text style={styles.stepIcon}>
+                          {isCompleted ? step.icon : "○"}
+                        </Text>
+                      </View>
+                      {index < STATUS_STEPS.length - 1 && (
+                        <View
+                          style={[
+                            styles.stepLine,
+                            isCompleted && styles.stepLineCompleted,
+                          ]}
+                        />
+                      )}
+                    </View>
+                    <Text
+                      style={[
+                        styles.stepLabel,
+                        isActive && styles.stepLabelActive,
+                        isCompleted && styles.stepLabelCompleted,
+                      ]}
+                    >
+                      {step.label}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
+          <Pressable
+            style={styles.homeButton}
+            onPress={() => router.replace("/(customer)/(tabs)/(home)")}
+          >
+            <Text style={styles.homeButtonText}>Back to Home</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>

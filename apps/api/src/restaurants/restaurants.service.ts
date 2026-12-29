@@ -41,10 +41,7 @@ export class RestaurantsService {
       .select()
       .from(restaurants)
       .where(eq(restaurants.ownerId, ownerId));
-    if (!restuarant) {
-      throw new NotFoundException('Restaurant not found');
-    }
-    return restuarant;
+    return restuarant ?? null;
   }
   async findById(id: string) {
     const [restuarant] = await this.db

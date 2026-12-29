@@ -1,17 +1,33 @@
 import { api } from "@/lib/axios";
-import { RestaurantType } from "@food-delivery/types";
+import { Order, RestaurantType } from "@food-delivery/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect } from "react";
 
 export const useRestaurantHome = () => {
   const queryClient = useQueryClient();
-  const { data: restaurant, isLoading } = useQuery({
+  const {
+    data: restaurant,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ["my-restaurant"],
     queryFn: () =>
       api
         .get<RestaurantType | null>("/restaurants/mine")
         .then((res) => res?.data),
+  });
+
+  const {
+    data: orders = [],
+    refetch,
+    isRefetching,
+  } = useQuery<Order[]>({
+    queryKey: ["restaurant-orders"],
+    queryFn: () => api.get<Order[]>("/orders/restaurant").then((r) => r.data),
+    enabled: !!restaurant,
+    // refetchInterval:10000
   });
 
   const { mutate: toggleOpen, isPending: toggling } = useMutation({
@@ -27,10 +43,20 @@ export const useRestaurantHome = () => {
     if (isLoading) {
       return;
     }
-    if (!restaurant) {
+    if (restaurant === null) {
       router.replace("/(owner)/(index)/create-restaurant");
     }
   }, [restaurant, isLoading]);
 
-  return { restaurant, isLoading, toggleOpen, toggling };
+  return {
+    restaurant,
+    isLoading,
+    isError,
+    error,
+    toggleOpen,
+    toggling,
+    orders,
+    isRefetching,
+    refetch,
+  };
 };

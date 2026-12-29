@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   NotFoundException,
@@ -7,12 +8,16 @@ import {
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { menuItems, orderItems, orders, restaurants } from 'src/db/schema';
-import { eq, inArray } from 'drizzle-orm';
-import { UserRole } from '@food-delivery/types';
+import { desc, eq, inArray, SQL } from 'drizzle-orm';
+import { OrderStatus, UserRole } from '@food-delivery/types';
+import { OrdersGateway } from 'src/gateway/order.gateway';
 
 @Injectable()
 export class OrderService {
-  constructor(@Inject('DB') private readonly db: NodePgDatabase) {}
+  constructor(
+    @Inject('DB') private readonly db: NodePgDatabase,
+    private gatewayService: OrdersGateway,
+  ) {}
 
   async create(customerId: string, dto: CreateOrderDto) {
     const menuItemIds = dto?.items?.map((i) => i?.menuItemId);
@@ -66,10 +71,12 @@ export class OrderService {
     return order;
   }
   async findByCustomer(customerId: string) {
-    return this.db
+    const orderRows = await this.db
       .select()
       .from(orders)
       .where(eq(orders?.customerId, customerId));
+
+    return this.enrichOrders(orderRows);
   }
   async findById(id: string, user: { sub: string; role: string }) {
     const [order] = await this.db
@@ -102,5 +109,130 @@ export class OrderService {
       .where(eq(restaurants.ownerId, ownerId));
 
     return restaurant?.id === restaurantId;
+  }
+
+  async findByRestaurant(ownerId: string) {
+    const [restaurant] = await this.db
+      .select()
+      .from(restaurants)
+      .where(eq(restaurants?.ownerId, ownerId));
+    if (!restaurant) throw new NotFoundException('Restaurant not found');
+
+    return this.db
+      .select()
+      .from(orders)
+      .where(eq(orders.restaurantId, restaurant?.id));
+  }
+
+  private async enrichOrders(orderRows: (typeof orders.$inferSelect)[]) {
+    if (orderRows.length === 0) return [];
+
+    const restaurantIds = [
+      ...new Set(orderRows.map((order) => order.restaurantId)),
+    ];
+    const orderIds = orderRows.map((order) => order.id);
+
+    const restaurantRows = await this.db
+      .select({ id: restaurants.id, name: restaurants.name })
+      .from(restaurants)
+      .where(inArray(restaurants.id, restaurantIds));
+
+    const itemRows = await this.db
+      .select({ id: orderItems.id, orderId: orderItems.orderId })
+      .from(orderItems)
+      .where(inArray(orderItems.orderId, orderIds));
+
+    const restaurantMap = new Map(
+      restaurantRows.map((restaurant) => [restaurant.id, restaurant]),
+    );
+    const itemsByOrder = new Map<string, { id: string }[]>();
+
+    for (const item of itemRows) {
+      const items = itemsByOrder.get(item.orderId) ?? [];
+      items.push({ id: item.id });
+      itemsByOrder.set(item.orderId, items);
+    }
+
+    return orderRows.map((order) => ({
+      ...order,
+      restaurant: restaurantMap.get(order.restaurantId) ?? null,
+      items: itemsByOrder.get(order.id) ?? [],
+    }));
+  }
+  // private async findOrdersWithDetails(where: SQL) {
+  //   const orderRows = await this.db
+  //     .select()
+  //     .from(orders)
+  //     .where(where)
+  //     .orderBy(desc(orders.createdAt));
+
+  //   return this.enrichOrders(orderRows);
+  // }
+
+  async updateStatus(
+    orderId: string,
+    newStatus: OrderStatus,
+    user: { sub: string; role: string },
+  ) {
+    const [order] = await this.db
+      .select()
+      .from(orders)
+      .where(eq(orders.id, orderId));
+
+    if (!order) throw new NotFoundException('Order not found');
+
+    this.validateTransition(order.status, newStatus, user.role);
+    if (user.role === UserRole.RESTAURANT_OWNER) {
+      const [restaurant] = await this.db
+        .select()
+        .from(restaurants)
+        .where(eq(restaurants.ownerId, user.sub));
+
+      if (!restaurant || restaurant.id !== order.restaurantId) {
+        throw new ForbiddenException(
+          'This order does not belong to your restaurant',
+        );
+      }
+    }
+    if (user.role === UserRole.DRIVER && order.driverId !== user.sub) {
+      throw new ForbiddenException('This order is not assigned to you');
+    }
+    const [updated] = await this.db
+      .update(orders)
+      .set({ status: newStatus, updatedAt: new Date() })
+      .where(eq(orders.id, orderId))
+      .returning();
+
+    this.gatewayService.emitOrderUpdate(updated);
+
+    return updated;
+  }
+
+  private validateTransition(
+    currentStatus: string,
+    newStatus: string,
+    role: string,
+  ) {
+    const ownerTransitions: Record<string, string[]> = {
+      CONFIRMED: ['PREPARING', 'CANCELLED'],
+      PREPARING: ['READY', 'CANCELLED'],
+    };
+    const driverTransitions: Record<string, string[]> = {
+      READY: ['PICKED_UP'],
+      PICKED_UP: ['DELIVERED'],
+    };
+
+    const allowed =
+      role === UserRole.RESTAURANT_OWNER
+        ? (ownerTransitions[currentStatus] ?? [])
+        : role === UserRole.DRIVER
+          ? (driverTransitions[currentStatus] ?? [])
+          : [];
+
+    if (!allowed.includes(newStatus)) {
+      throw new BadRequestException(
+        `Cannot transition from ${currentStatus} to ${newStatus}`,
+      );
+    }
   }
 }

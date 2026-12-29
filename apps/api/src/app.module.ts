@@ -14,6 +14,7 @@ import configMap from './configration/configMap';
 import { MenuModule } from './menu/menu.module';
 import { OrdersModule } from './orders/order.module';
 import { PaymentsModule } from './payments/payments.module';
+import { GatewayModule } from './gateway/gateway.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { PaymentsModule } from './payments/payments.module';
     MenuModule,
     OrdersModule,
     PaymentsModule,
+    GatewayModule,
   ],
   controllers: [AppController],
   providers: [AppService],

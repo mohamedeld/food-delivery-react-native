@@ -28,7 +28,7 @@ const MenuScreen = () => {
   } = useQuery<RestaurantType | null>({
     queryKey: ["my-restaurant"],
     queryFn: () =>
-      api.get<RestaurantType | null>("/restaurant/mine").then((r) => r.data),
+      api.get<RestaurantType | null>("/restaurants/mine").then((r) => r.data),
   });
   const {
     data: categories = [],
