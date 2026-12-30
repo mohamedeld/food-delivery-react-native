@@ -1,9 +1,11 @@
 import { STATUS_COLORS } from "@/constants/status-color";
 import { useRestaurantHome } from "@/hooks/restaurants/use-restaurant-home";
+import { useRestaurantSocket } from "@/hooks/use-order-socket";
 import { api } from "@/lib/axios";
 import { Order } from "@food-delivery/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
+import { useEffect } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -35,7 +37,13 @@ const OwnerHomeScreen = () => {
     isRefetching,
     refetch,
   } = useRestaurantHome();
+  const restaurantUpdate = useRestaurantSocket(restaurant?.id ?? null);
 
+  useEffect(() => {
+    if (restaurantUpdate) {
+      queryClient.invalidateQueries({ queryKey: ["restaurant-orders"] });
+    }
+  }, [restaurant, queryClient]);
   const { mutate: updateStatus } = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       api.patch(`/orders/${id}/status`, { status }),

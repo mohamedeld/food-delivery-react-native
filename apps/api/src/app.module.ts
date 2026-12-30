@@ -15,6 +15,7 @@ import { MenuModule } from './menu/menu.module';
 import { OrdersModule } from './orders/order.module';
 import { PaymentsModule } from './payments/payments.module';
 import { GatewayModule } from './gateway/gateway.module';
+import { DriverModule } from './driver/driver.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { GatewayModule } from './gateway/gateway.module';
     OrdersModule,
     PaymentsModule,
     GatewayModule,
+    DriverModule,
   ],
   controllers: [AppController],
   providers: [AppService],

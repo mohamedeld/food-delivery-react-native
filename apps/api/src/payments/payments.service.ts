@@ -9,6 +9,7 @@ import { eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { IEnvironment } from 'src/configration/environment.interface';
 import { orders } from 'src/db/schema';
+import { OrdersGateway } from 'src/gateway/order.gateway';
 import Stripe from 'stripe';
 
 @Injectable()
@@ -18,6 +19,7 @@ export class PaymentsService {
   constructor(
     @Inject('DB') private readonly db: NodePgDatabase,
     private readonly config: ConfigService<IEnvironment>,
+    private orderGateway: OrdersGateway,
   ) {
     this.stripe = new Stripe(config.getOrThrow('stripe_secret_key'));
   }
@@ -81,6 +83,7 @@ export class PaymentsService {
         .set({ status: 'CONFIRMED', updatedAt: new Date() })
         .where(eq(orders.id, order.id))
         .returning();
+      this.orderGateway.emitOrderUpdate(updated);
     }
     return { received: true }; // always return 200 to Stripe
   }

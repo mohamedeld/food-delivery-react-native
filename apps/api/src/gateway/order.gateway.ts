@@ -46,6 +46,14 @@ export class OrdersGateway implements OnGatewayConnection, OnGatewayDisconnect {
     client.join(`order:${orderId}`);
     console.log(`Client ${client.id} joined order:${orderId}`);
   }
+  @SubscribeMessage('join:driver')
+  handleJoinDriver(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() driverId: string,
+  ) {
+    client.join(`driver:${driverId}`);
+    console.log(`Client ${client.id} joined driver:${driverId}`);
+  }
   @SubscribeMessage('join:restaurant')
   handleJoinRestaurant(
     @ConnectedSocket() client: Socket,
@@ -53,6 +61,9 @@ export class OrdersGateway implements OnGatewayConnection, OnGatewayDisconnect {
   ) {
     client.join(`restaurant:${restaurantId}`);
     console.log(`Client ${client.id} joined restaurant:${restaurantId}`);
+  }
+  emitDriverAssigned(driverId: string, order: Record<string, unknown>) {
+    this.server.to(`driver:${driverId}`).emit('driver:assigned', order);
   }
   emitOrderUpdate(order: IOrder) {
     this.server.to(`order:${order?.id}`).emit('order:updated', order);

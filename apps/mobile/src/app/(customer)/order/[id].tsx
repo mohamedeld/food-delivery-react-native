@@ -8,10 +8,12 @@ import {
 } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { Order } from "@food-delivery/types";
+import { Order, OrderStatus } from "@food-delivery/types";
 import { api } from "@/lib/axios";
 import { SafeAreaView } from "react-native-safe-area-context";
 import OrderPayment from "@/components/OrderPayment";
+import { useOrderSocket } from "@/hooks/use-order-socket";
+import { useEffect } from "react";
 
 const STATUS_STEPS = [
   { key: "CONFIRMED", label: "Order Confirmed", icon: "✅" },
@@ -33,7 +35,7 @@ const OrderItemScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const queryClient = useQueryClient();
-
+  const orderUpdate = useOrderSocket(id ?? null);
   const {
     data: order,
     isLoading,
@@ -44,6 +46,15 @@ const OrderItemScreen = () => {
       api.get<Order & { items: any[] }>(`/orders/${id}`).then((r) => r.data),
     enabled: !!id,
   });
+
+  useEffect(() => {
+    if (orderUpdate) {
+      queryClient.setQueryData(["order", id], (old: unknown) => ({
+        ...(old as object),
+        ...orderUpdate,
+      }));
+    }
+  }, [orderUpdate, id, queryClient]);
 
   if (isLoading) {
     return (
