@@ -11,12 +11,14 @@ import { menuItems, orderItems, orders, restaurants } from 'src/db/schema';
 import { desc, eq, inArray, SQL } from 'drizzle-orm';
 import { OrderStatus, UserRole } from '@food-delivery/types';
 import { OrdersGateway } from 'src/gateway/order.gateway';
+import { DriverService } from 'src/driver/driver.service';
 
 @Injectable()
 export class OrderService {
   constructor(
     @Inject('DB') private readonly db: NodePgDatabase,
     private gatewayService: OrdersGateway,
+    private driverService: DriverService,
   ) {}
 
   async create(customerId: string, dto: CreateOrderDto) {
@@ -71,13 +73,21 @@ export class OrderService {
     return order;
   }
   async findByCustomer(customerId: string) {
-    const orderRows = await this.db
-      .select()
-      .from(orders)
-      .where(eq(orders?.customerId, customerId));
-
-    return this.enrichOrders(orderRows);
+    return this.findOrdersWithDetails(eq(orders.customerId, customerId));
   }
+
+  async findByDriver(driverId: string) {
+    return this.findOrdersWithDetails(eq(orders.driverId, driverId));
+  }
+
+  // routes to customer or driver query based on JWT role
+  async findMyOrders(userId: string, role: string) {
+    if (role === UserRole.DRIVER) {
+      return this.findByDriver(userId);
+    }
+    return this.findByCustomer(userId);
+  }
+
   async findById(id: string, user: { sub: string; role: string }) {
     const [order] = await this.db
       .select()
@@ -118,10 +128,7 @@ export class OrderService {
       .where(eq(restaurants?.ownerId, ownerId));
     if (!restaurant) throw new NotFoundException('Restaurant not found');
 
-    return this.db
-      .select()
-      .from(orders)
-      .where(eq(orders.restaurantId, restaurant?.id));
+    return this.findOrdersWithDetails(eq(orders.restaurantId, restaurant?.id));
   }
 
   private async enrichOrders(orderRows: (typeof orders.$inferSelect)[]) {
@@ -159,15 +166,15 @@ export class OrderService {
       items: itemsByOrder.get(order.id) ?? [],
     }));
   }
-  // private async findOrdersWithDetails(where: SQL) {
-  //   const orderRows = await this.db
-  //     .select()
-  //     .from(orders)
-  //     .where(where)
-  //     .orderBy(desc(orders.createdAt));
+  private async findOrdersWithDetails(where: SQL) {
+    const orderRows = await this.db
+      .select()
+      .from(orders)
+      .where(where)
+      .orderBy(desc(orders.createdAt));
 
-  //   return this.enrichOrders(orderRows);
-  // }
+    return this.enrichOrders(orderRows);
+  }
 
   async updateStatus(
     orderId: string,
@@ -204,7 +211,9 @@ export class OrderService {
       .returning();
 
     this.gatewayService.emitOrderUpdate(updated);
-
+    if (newStatus === 'READY') {
+      await this.driverService.assignDriver(orderId);
+    }
     return updated;
   }
 
