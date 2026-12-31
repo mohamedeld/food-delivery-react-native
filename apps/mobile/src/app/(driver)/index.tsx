@@ -70,7 +70,11 @@ const DriverHomeScreen = () => {
       transports: ["websocket"],
     });
 
-    socket.emit("join:driver", user.id);
+    const joinDriverRoom = () => {
+      socket?.emit("join:driver", user.id);
+    };
+    socket.on("connect", joinDriverRoom);
+    joinDriverRoom();
 
     // server pushes this when DriverService.assignDriver() runs
     socket.on("driver:assigned", (order: Order) => {
@@ -78,6 +82,7 @@ const DriverHomeScreen = () => {
     });
 
     return () => {
+      socket?.off("connect", joinDriverRoom);
       socket?.disconnect();
       socket = null;
     };

@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -44,6 +45,13 @@
         {
           "merchantIdentifier": "merchant.com.fooddelivery",
           "enableGooglePay": true
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Food Delivery to use your location for delivery tracking",
+          "locationAlwaysPermission": "Allow food delivery to track your location in the background"
         }
       ]
     ],

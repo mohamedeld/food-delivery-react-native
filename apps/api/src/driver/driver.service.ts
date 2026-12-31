@@ -1,6 +1,6 @@
 import { UserRole } from '@food-delivery/types';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { orders, users } from 'src/db/schema';
 import { OrdersGateway } from 'src/gateway/order.gateway';
@@ -24,6 +24,9 @@ export class DriverService {
       })
       .where(eq(users?.id, driverId))
       .returning();
+    if (updated.isOnline) {
+      await this.assignPendingReadyOrder(driverId);
+    }
     return { isOnline: updated.isOnline };
   }
   async getDriverStatus(driverId: string) {
@@ -55,6 +58,29 @@ export class DriverService {
     this.ordersGateway.emitDriverAssigned(driver.id, updatedOrder);
 
     return updatedOrder;
+  }
+  async assignPendingReadyOrder(driverId: string) {
+    const [order] = await this.db
+      .select()
+      .from(orders)
+      .where(
+        and(eq(orders.status, 'READY'), isNull(orders.driverId)),
+      )
+      .orderBy(desc(orders.createdAt))
+      .limit(1);
+
+    if (!order) return null;
+
+    const [updatedOrder] = await this.db
+      .update(orders)
+      .set({ driverId, updatedAt: new Date() })
+      .where(and(eq(orders.id, order.id), isNull(orders.driverId)))
+      .returning();
+
+    if (updatedOrder) {
+      this.ordersGateway.emitDriverAssigned(driverId, updatedOrder);
+    }
+    return updatedOrder ?? null;
   }
   async getStatus(driverId: string) {
     const [driver] = await this.db
